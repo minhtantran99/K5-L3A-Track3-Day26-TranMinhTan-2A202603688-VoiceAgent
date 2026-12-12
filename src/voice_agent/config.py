@@ -12,6 +12,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
+PIPELINE_MODES = ("cascade", "gemini_live")
 LLM_PROVIDERS = ("openai", "anthropic")
 STT_PROVIDERS = ("openai", "deepgram")
 TTS_PROVIDERS = ("openai", "cartesia")
@@ -22,11 +23,13 @@ API_KEY_ENV = {
     "anthropic": "ANTHROPIC_API_KEY",
     "deepgram": "DEEPGRAM_API_KEY",
     "cartesia": "CARTESIA_API_KEY",
+    "gemini": "GEMINI_API_KEY",
 }
 
 DEFAULT_MODELS = {
     ("llm", "openai"): "gpt-4.1-mini",
     ("llm", "anthropic"): "",  # để Pipecat chọn mặc định
+    ("llm", "gemini_live"): "",
     ("stt", "openai"): "gpt-4o-transcribe",
     ("stt", "deepgram"): "nova-3",
     ("tts", "openai"): "gpt-realtime-2.1-mini",
@@ -51,6 +54,7 @@ class AgentConfig:
     kb_top_k: int = 3
     kb_min_score: float = 0.2
 
+    pipeline_mode: str = "cascade"
     llm_provider: str = "openai"
     llm_model: str = ""
     llm_base_url: str = ""
@@ -80,6 +84,8 @@ class AgentConfig:
         return explicit or DEFAULT_MODELS.get((kind, provider), "")
 
     def required_providers(self) -> set[str]:
+        if self.pipeline_mode == "gemini_live":
+            return {"gemini"}
         return {self.llm_provider, self.stt_provider, self.tts_provider}
 
     def api_key(self, provider: str) -> str:
@@ -88,6 +94,7 @@ class AgentConfig:
     def validate(self) -> None:
         """Ném ConfigError nếu cấu hình sai. Gom hết lỗi vào một thông báo."""
         errors: list[str] = []
+        _check_choice(errors, "PIPELINE_MODE", self.pipeline_mode, PIPELINE_MODES)
         _check_choice(errors, "LLM_PROVIDER", self.llm_provider, LLM_PROVIDERS)
         _check_choice(errors, "STT_PROVIDER", self.stt_provider, STT_PROVIDERS)
         _check_choice(errors, "TTS_PROVIDER", self.tts_provider, TTS_PROVIDERS)
@@ -103,7 +110,11 @@ class AgentConfig:
             errors.append("AGENT_NAME không được để trống")
         if not self.knowledge_path.is_file():
             errors.append(f"KNOWLEDGE_PATH không tồn tại: {self.knowledge_path}")
-        if self.tts_provider == "cartesia" and not _looks_like_uuid(self.tts_voice):
+        if (
+            self.pipeline_mode == "cascade"
+            and self.tts_provider == "cartesia"
+            and not _looks_like_uuid(self.tts_voice)
+        ):
             errors.append("TTS_VOICE với cartesia phải là voice id dạng UUID")
 
         for provider in sorted(self.required_providers()):
@@ -118,13 +129,26 @@ class AgentConfig:
         """Bảng tóm tắt để in ra màn hình — key đã được che."""
         return {
             "agent": f"{self.agent_name} ({self.language})",
+            "pipeline": self.pipeline_mode,
             "knowledge": str(self.knowledge_path),
-            "llm": f"{self.llm_provider}:{self.model_for('llm') or 'default'}"
-            + (f" @ {self.llm_base_url}" if self.llm_base_url else ""),
+            "llm": (
+                f"gemini_live:{self.llm_model or 'default'} voice={self.tts_voice}"
+                if self.pipeline_mode == "gemini_live"
+                else f"{self.llm_provider}:{self.model_for('llm') or 'default'}"
+                + (f" @ {self.llm_base_url}" if self.llm_base_url else "")
+            ),
             "llm params": f"temperature={self.llm_temperature}, max_tokens={self.llm_max_tokens}",
-            "stt": f"{self.stt_provider}:{self.model_for('stt') or 'default'}",
-            "tts": f"{self.tts_provider}:{self.model_for('tts') or 'default'} "
-            f"voice={self.tts_voice} speed={self.tts_speed}",
+            "stt": (
+                "builtin (gemini_live)"
+                if self.pipeline_mode == "gemini_live"
+                else f"{self.stt_provider}:{self.model_for('stt') or 'default'}"
+            ),
+            "tts": (
+                "builtin (gemini_live)"
+                if self.pipeline_mode == "gemini_live"
+                else f"{self.tts_provider}:{self.model_for('tts') or 'default'} "
+                f"voice={self.tts_voice} speed={self.tts_speed}"
+            ),
             "vad": f"stop_secs={self.vad_stop_secs}, confidence={self.vad_confidence}",
             "interruptions": str(self.allow_interruptions),
             **{
@@ -159,6 +183,7 @@ def load_config(env: Mapping[str, str] | None = None) -> AgentConfig:
         knowledge_path=knowledge,
         kb_top_k=_parse(errors, "KB_TOP_K", get("KB_TOP_K", "3"), int),
         kb_min_score=_parse(errors, "KB_MIN_SCORE", get("KB_MIN_SCORE", "0.2"), float),
+        pipeline_mode=get("PIPELINE_MODE", "cascade").lower() or "cascade",
         llm_provider=get("LLM_PROVIDER", "openai").lower() or "openai",
         llm_model=get("LLM_MODEL"),
         llm_base_url=get("LLM_BASE_URL"),

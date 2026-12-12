@@ -1,34 +1,49 @@
-# Knowledge base mẫu — Voice Agent cơ bản
+# Knowledge base — Trợ lý Chăm sóc Khách hàng TechCare Store
 
-Mỗi mục bắt đầu bằng "## Câu hỏi". Phần bên dưới là câu trả lời mà agent được phép dùng.
-Học viên thay file này bằng tài liệu của domain mình chọn (tối thiểu 15 mục).
+## Cửa hàng TechCare mở cửa mấy giờ?
+Cửa hàng TechCare mở cửa từ 8 giờ 30 sáng đến 21 giờ 30 tối tất cả các ngày trong tuần, kể cả thứ Bảy, Chủ nhật và ngày lễ.
 
-## Voice agent là gì?
-Voice agent là hệ thống trò chuyện bằng giọng nói: nghe người dùng nói, hiểu ý định, có thể gọi công cụ để lấy thông tin, rồi trả lời lại bằng giọng nói theo thời gian thực.
+## Địa chỉ cửa hàng TechCare ở đâu?
+Cửa hàng chính của TechCare nằm tại số 120 đường Nguyễn Trãi, quận Thanh Xuân, Hà Nội. Ngoài ra cửa hàng có chỗ gửi xe máy và ô tô miễn phí ngay trước sảnh.
 
-## Pipeline cascade STT LLM TTS hoạt động như thế nào?
-Pipeline cascade gồm ba bước nối tiếp. Speech-to-Text chuyển giọng nói thành văn bản, mô hình ngôn ngữ LLM đọc văn bản và tạo câu trả lời, sau đó Text-to-Speech đọc câu trả lời thành giọng nói. Ưu điểm là dễ thay từng thành phần và dễ debug.
+## Chính sách bảo hành điện thoại laptop phụ kiện mấy tháng?
+Tất cả điện thoại và laptop mua tại TechCare được bảo hành chính hãng 12 tháng đối với lỗi phần cứng từ nhà sản xuất. Phụ kiện như tai nghe, sạc và cáp được bảo hành 6 tháng theo hóa đơn điện tử.
 
-## Speech-to-Text STT là gì?
-Speech-to-Text, hay nhận dạng giọng nói, là mô hình chuyển âm thanh thành văn bản. Ví dụ Whisper, GPT-4o Transcribe hoặc Deepgram Nova. Chất lượng STT ảnh hưởng trực tiếp tới việc agent hiểu đúng câu hỏi.
+## Khi nào được đổi trả sản phẩm trong 30 ngày?
+Khách hàng được đổi mới sản phẩm trong 30 ngày đầu nếu máy phát sinh lỗi kỹ thuật từ nhà sản xuất và còn đầy đủ hộp, phụ kiện đi kèm. Trường hợp đổi trả theo nhu cầu cá nhân không bị lỗi sẽ áp dụng phí kiểm tra 10 phần trăm giá trị máy.
 
-## Text-to-Speech TTS là gì?
-Text-to-Speech là mô hình tổng hợp giọng nói từ văn bản. Có thể chỉnh giọng đọc, tốc độ và phong cách. TTS dạng streaming giúp phát âm thanh ngay khi có câu đầu tiên, giảm thời gian chờ.
+## Thời gian sửa chữa bảo hành máy mất bao lâu?
+Các lỗi phần mềm hoặc thay linh kiện có sẵn như pin, màn hình sẽ được xử lý lấy ngay trong vòng 1 đến 2 giờ. Với các lỗi phức tạp cần gửi về trung tâm hãng, thời gian dự kiến từ 5 đến 7 ngày làm việc.
 
-## VAD phát hiện giọng nói là gì?
-VAD, viết tắt của Voice Activity Detection, xác định lúc nào người dùng đang nói và lúc nào im lặng. Dự án này dùng Silero VAD. Tham số stop secs quyết định im lặng bao lâu thì coi là người dùng đã nói xong.
+## Làm sao kiểm tra tình trạng đơn hàng và bảo hành?
+Bạn có thể tra cứu tình trạng đơn hàng hoặc tiến độ bảo hành bằng cách đọc số điện thoại mua hàng cho nhân viên tổng đài. Hệ thống cũng tự động gửi tin nhắn thông báo khi máy sửa xong hoặc đơn hàng bắt đầu giao.
 
-## Độ trễ latency trong voice agent là gì?
-Độ trễ là khoảng thời gian từ lúc người dùng ngừng nói đến lúc nghe được âm thanh đầu tiên của bot. Hội thoại tự nhiên cần độ trễ dưới khoảng một giây. Độ trễ gồm thời gian chờ VAD, STT, thời gian ra token đầu tiên của LLM và thời gian ra âm thanh đầu tiên của TTS.
+## Phí giao hàng ship và thời gian nhận hàng ra sao?
+TechCare miễn phí giao hàng toàn quốc cho đơn hàng từ 500 nghìn đồng trở lên. Tại nội thành Hà Nội, đơn hàng được giao hỏa tốc trong 2 giờ, còn các tỉnh thành khác nhận hàng sau 2 đến 4 ngày làm việc.
 
-## Làm sao để giảm độ trễ?
-Có thể giảm stop secs của VAD, chọn model LLM nhỏ và nhanh, giới hạn số token trả lời, dùng TTS streaming và đặt server gần người dùng. Đổi lại, stop secs quá nhỏ sẽ dễ cắt ngang khi người dùng ngập ngừng.
+## Cửa hàng hỗ trợ những hình thức thanh toán nào?
+TechCare chấp nhận thanh toán bằng tiền mặt, chuyển khoản ngân hàng, quét mã QR và các loại thẻ tín dụng hoặc thẻ ghi nợ nội địa. Khách hàng thanh toán qua mã QR không mất thêm bất kỳ khoản phụ phí nào.
 
-## Barge-in hay ngắt lời là gì?
-Barge-in là khả năng người dùng nói chen ngang khi bot đang nói. Khi phát hiện người dùng nói, bot dừng phát âm thanh và lắng nghe câu mới. Trong dự án này bật tắt bằng biến ALLOW INTERRUPTIONS.
+## Điều kiện và thủ tục mua trả góp là gì?
+Khách hàng từ 18 tuổi trở lên có căn cước công dân gắn chip đều có thể đăng ký trả góp 0 phần trăm lãi suất qua thẻ tín dụng hoặc công ty tài chính. Hồ sơ được duyệt trực tiếp tại quầy hoặc trực tuyến chỉ trong khoảng 15 phút.
 
-## Function calling giúp gì cho voice agent?
-Function calling cho phép LLM gọi công cụ như tra cứu tài liệu, kiểm tra đơn hàng hay đặt lịch. Nhờ vậy câu trả lời dựa trên dữ liệu thật thay vì mô hình tự đoán, giảm hiện tượng bịa thông tin.
+## Chính sách thu cũ đổi mới hoạt động thế nào?
+TechCare nhận thu mua lại điện thoại và laptop cũ để khách hàng bù thêm tiền nâng cấp lên máy mới. Máy cũ được định giá minh bạch tại quầy theo tình trạng ngoại hình và pin, không ép giá và hỗ trợ chuyển dữ liệu miễn phí.
 
-## Pipecat là gì?
-Pipecat là framework mã nguồn mở bằng Python để xây dựng voice agent thời gian thực. Pipecat ghép các thành phần như transport, STT, LLM, TTS thành một pipeline và hỗ trợ nhiều nhà cung cấp dịch vụ khác nhau.
+## Thành viên TechCare có những ưu đãi gì?
+Khi đăng ký thành viên miễn phí bằng số điện thoại, bạn được tích 1 phần trăm giá trị mỗi hóa đơn thành điểm thưởng để trừ vào lần mua sau. Thành viên còn được giảm 15 phần trăm chi phí dán màn hình, vệ sinh laptop và tặng quà vào tháng sinh nhật.
+
+## TechCare có dịch vụ vệ sinh và cài đặt laptop không?
+Cửa hàng hỗ trợ vệ sinh bụi bẩn, tra keo tản nhiệt và cài đặt phần mềm cơ bản cho laptop với mức phí 150 nghìn đồng mỗi lần. Khách hàng mua laptop tại TechCare được miễn phí dịch vụ này trọn đời máy.
+
+## Làm thế nào để đặt lịch hẹn sửa chữa trước?
+Bạn có thể đặt lịch hẹn sửa chữa trước qua website hoặc gọi tổng đài 1900 6868 nhánh số 2 để chọn khung giờ phù hợp. Khách hàng đặt lịch trước sẽ được ưu tiên tiếp nhận ngay mà không phải xếp hàng chờ đợi.
+
+## Cách bảo quản pin điện thoại và laptop bền lâu?
+Để pin bền lâu, bạn nên sử dụng bộ sạc chính hãng, tránh để máy sập nguồn hoàn toàn mới sạc và hạn chế vừa sạc vừa chơi game nặng. Với laptop thường xuyên cắm điện tại văn phòng, nên bật chế độ giới hạn sạc ở mức 80 phần trăm.
+
+## Khiếu nại hoặc góp ý dịch vụ liên hệ ở đâu?
+Mọi khiếu nại về thái độ phục vụ hoặc chất lượng sửa chữa, bạn vui lòng gọi đường dây nóng 1900 6868 nhánh số 9 hoặc gửi thư về địa chỉ hotro@techcare.vn. Bộ phận chăm sóc khách hàng cam kết phản hồi trong vòng 24 giờ.
+
+## TechCare có xuất hóa đơn đỏ VAT cho công ty không?
+Có, TechCare hỗ trợ xuất hóa đơn điện tử VAT cho doanh nghiệp và cá nhân có nhu cầu. Bạn chỉ cần cung cấp tên công ty, mã số thuế và email nhận hóa đơn ngay tại thời điểm thanh toán.

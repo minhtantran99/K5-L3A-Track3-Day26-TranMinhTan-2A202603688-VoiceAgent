@@ -3,14 +3,17 @@
 from __future__ import annotations
 
 import argparse
+import glob
 import os
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 from .config import PROJECT_ROOT, ConfigError, load_config
 from .evaluation import accuracy, load_cases, run_eval
 from .knowledge import KnowledgeBase
+from .latency import extract_latencies, summarize_latencies
 from .tools import search_knowledge
 
 EVAL_PATH = PROJECT_ROOT / "eval" / "questions.json"
@@ -75,6 +78,10 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
         "cartesia": (
             "https://api.cartesia.ai/voices",
             {"X-API-Key": key, "Cartesia-Version": "2025-04-16"},
+        ),
+        "gemini": (
+            f"https://generativelanguage.googleapis.com/v1beta/models?key={key}",
+            {},
         ),
     }
     url, headers = requests[provider]
@@ -198,6 +205,31 @@ def cmd_submission_check(args: argparse.Namespace) -> int:
     return 0 if not failed else 1
 
 
+def cmd_latency(args: argparse.Namespace) -> int:
+    files: list[Path] = []
+    for pattern in args.paths:
+        matched = sorted(Path(p) for p in glob.glob(pattern))
+        if matched:
+            files.extend(matched)
+        elif Path(pattern).is_file():
+            files.append(Path(pattern))
+    if not files:
+        print("✗ Không tìm thấy file transcript nào.")
+        return 1
+    latencies = extract_latencies(files)
+    if not latencies:
+        print("✗ Không có bản ghi latency nào trong transcript.")
+        return 1
+    stats = summarize_latencies(latencies)
+    print(
+        f"Số lượt: {stats['count']} | "
+        f"Trung bình: {stats['avg_s']:.3f}s | "
+        f"p90: {stats['p90_s']:.3f}s | "
+        f"min/max: {stats['min_s']:.3f}s / {stats['max_s']:.3f}s"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="voice-agent", description="Day 26 Voice Agent hỏi đáp")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -222,6 +254,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("submission-check", help="Checklist trước khi nộp bài").set_defaults(
         func=cmd_submission_check
     )
+
+    lat = sub.add_parser("latency", help="Thống kê latency trung bình và p90 từ transcript")
+    lat.add_argument("paths", nargs="+", help="File hoặc glob transcript-*.jsonl")
+    lat.set_defaults(func=cmd_latency)
     return parser
 
 

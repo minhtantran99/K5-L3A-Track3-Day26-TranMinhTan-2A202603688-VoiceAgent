@@ -98,6 +98,28 @@ def build_tts(cfg: AgentConfig):
     raise ValueError(f"TTS provider không hỗ trợ: {cfg.tts_provider}")
 
 
+def build_gemini_live(cfg: AgentConfig, system_instruction: str, tools: Any = None):
+    """Tạo GeminiLiveLLMService (speech-to-speech) chỉ cần GEMINI_API_KEY."""
+    from pipecat.services.google.gemini_live.llm import GeminiLiveLLMService
+
+    voice = cfg.tts_voice if cfg.tts_voice and cfg.tts_voice != "marin" else "Aoede"
+    settings = GeminiLiveLLMService.Settings(
+        **_drop_empty(
+            model=cfg.llm_model,
+            system_instruction=system_instruction,
+            temperature=cfg.llm_temperature,
+            max_tokens=cfg.llm_max_tokens,
+            voice=voice,
+            language=_language(cfg.language),
+        )
+    )
+    return GeminiLiveLLMService(
+        api_key=cfg.api_key("gemini"),
+        tools=tools,
+        settings=settings,
+    )
+
+
 def build_vad(cfg: AgentConfig):
     from pipecat.audio.vad.silero import SileroVADAnalyzer
     from pipecat.audio.vad.vad_analyzer import VADParams
